@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "0.1.0",
+  "name": "WeChat Article",
+  "behavior": "create",
+  "noteNameFormat": "{{title|safe_name}}",
+  "path": "Clippings",
+  "context": "{{selectorHtml:#js_content|markdown|trim}}",
+  "noteContentFormat": "{{selectorHtml:#js_content|markdown|trim}}",
+  "triggers": [
+    "https://mp.weixin.qq.com/s/"
+  ],
+  "properties": [
+    {
+      "name": "title",
+      "value": "{{title}}",
+      "type": "text"
+    },
+    {
+      "name": "source",
+      "value": "{{url}}",
+      "type": "text"
+    },
+    {
+      "name": "author",
+      "value": "{{selector:.rich_media_meta_text|first|trim}}",
+      "type": "multitext"
+    },
+    {
+      "name": "published",
+      "value": "{{selector:#publish_time|trim}}",
+      "type": "date"
+    },
+    {
+      "name": "created",
+      "value": "{{date}}",
+      "type": "date"
+    },
+    {
+      "name": "description",
+      "value": "{{description}}",
+      "type": "text"
+    },
+    {
+      "name": "tags",
+      "value": "clippings, wechat",
+      "type": "multitext"
+    }
+  ]
+}
