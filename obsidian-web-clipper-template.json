@@ -2,17 +2,19 @@
   "schemaVersion": "0.1.0",
   "name": "WeChat Article",
   "behavior": "create",
-  "noteNameFormat": "{{title|safe_name}}",
+  "noteNameFormat": "{{selector:#wechat-clipper-title|trim|safe_name}}",
   "path": "Clippings",
-  "context": "{{selectorHtml:#js_content|markdown|trim}}",
-  "noteContentFormat": "{{selectorHtml:#js_content|markdown|trim}}",
+  "context": "{{selectorHtml:.wechat-obsidian-clipper-content|first|markdown|trim}}",
+  "noteContentFormat": "{{selectorHtml:.wechat-obsidian-clipper-content|first|markdown|trim}}",
   "triggers": [
-    "https://mp.weixin.qq.com/s/"
+    "https://mp.weixin.qq.com/s/",
+    "https://mp.weixin.qq.com/s?",
+    "https://mp.weixin.qq.com/"
   ],
   "properties": [
     {
       "name": "title",
-      "value": "{{title}}",
+      "value": "{{selector:#wechat-clipper-title|trim}}",
       "type": "text"
     },
     {
@@ -22,12 +24,12 @@
     },
     {
       "name": "author",
-      "value": "{{selector:.rich_media_meta_text|first|trim}}",
+      "value": "{{selector:#wechat-clipper-author|trim}}",
       "type": "multitext"
     },
     {
       "name": "published",
-      "value": "{{selector:#publish_time|trim}}",
+      "value": "{{selector:#wechat-clipper-published|trim}}",
       "type": "date"
     },
     {
@@ -37,7 +39,7 @@
     },
     {
       "name": "description",
-      "value": "{{description}}",
+      "value": "{{selector:#wechat-clipper-description|trim}}",
       "type": "text"
     },
     {

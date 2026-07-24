@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>非法时间戳回退测试</title>
+</head>
+<body>
+  <div id="js_content"><p>非法 ct 应继续回退到合法 create_time。</p></div>
+  <script>window.ct = "9999999999";</script>
+  <script>var create_time = "2026-07-23 10:14";</script>
+  <script src="../../content-script.js"></script>
+  <script src="../../content-script.js"></script>
+</body>
+</html>

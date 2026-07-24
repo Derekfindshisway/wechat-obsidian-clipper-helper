@@ -1,14 +1,14 @@
 {
   "manifest_version": 3,
   "name": "WeChat Obsidian Clipper Helper",
-  "version": "0.3.0",
-  "description": "Prepare WeChat article images so Obsidian Web Clipper can capture them.",
+  "version": "0.4.2",
+  "description": "Prepare WeChat article metadata and images so Obsidian Web Clipper can capture them.",
   "permissions": [
     "activeTab",
     "scripting"
   ],
   "action": {
-    "default_title": "整理微信公众号图片",
+    "default_title": "整理微信公众号内容",
     "default_icon": {
       "16": "icons/icon-16.png",
       "32": "icons/icon-32.png",

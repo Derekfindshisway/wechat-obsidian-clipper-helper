@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>合法时间戳与干扰变量共存测试</title>
+</head>
+<body>
+  <div id="js_content"><p>合法 window.ct 必须被采用。</p></div>
+  <script>
+    var product_ct = "1234567890";
+    var selectct = "1234567890";
+    var fake_create_time = "2026-01-01 00:00";
+  </script>
+  <script>window.ct = "1784772866";</script>
+  <script src="../../content-script.js"></script>
+  <script src="../../content-script.js"></script>
+</body>
+</html>
