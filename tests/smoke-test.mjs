@@ -11,9 +11,19 @@ const PROJECT_DIR = dirname(TESTS_DIR);
 const METADATA_ID = "wechat-obsidian-clipper-metadata";
 const TOAST_ID = "wechat-obsidian-clipper-helper-toast";
 const CHROME_TIMEOUT_MS = Number(process.env.CHROME_TIMEOUT_MS || 8000);
+const CHROME_RETRY_TIMEOUT_MS = Number(
+  process.env.CHROME_RETRY_TIMEOUT_MS || Math.max(20000, CHROME_TIMEOUT_MS * 2)
+);
 
 if (!Number.isInteger(CHROME_TIMEOUT_MS) || CHROME_TIMEOUT_MS < 1000) {
   throw new Error("CHROME_TIMEOUT_MS 必须是大于或等于 1000 的整数。");
+}
+
+if (
+  !Number.isInteger(CHROME_RETRY_TIMEOUT_MS) ||
+  CHROME_RETRY_TIMEOUT_MS <= CHROME_TIMEOUT_MS
+) {
+  throw new Error("CHROME_RETRY_TIMEOUT_MS 必须是大于 CHROME_TIMEOUT_MS 的整数。");
 }
 
 function chromeCandidates() {
@@ -59,7 +69,7 @@ if (!CHROME_PATH) {
   );
 }
 
-function dumpFixture(fileName) {
+function dumpFixtureOnce(fileName, timeoutMs) {
   const profileDir = mkdtempSync(join(tmpdir(), "wechat-clipper-smoke-"));
   const fixtureUrl = pathToFileURL(join(TESTS_DIR, "fixtures", fileName)).href;
 
@@ -84,7 +94,7 @@ function dumpFixture(fileName) {
       ],
       {
         encoding: "utf8",
-        timeout: CHROME_TIMEOUT_MS,
+        timeout: timeoutMs,
         killSignal: "SIGKILL"
       }
     );
@@ -108,6 +118,22 @@ function dumpFixture(fileName) {
       maxRetries: 10,
       retryDelay: 200
     });
+  }
+}
+
+function dumpFixture(fileName) {
+  try {
+    return dumpFixtureOnce(fileName, CHROME_TIMEOUT_MS);
+  } catch (error) {
+    if (error?.code !== "ETIMEDOUT") {
+      throw error;
+    }
+
+    console.warn(
+      `${fileName}: Chrome 首次启动超过 ${CHROME_TIMEOUT_MS}ms，` +
+      `使用 ${CHROME_RETRY_TIMEOUT_MS}ms 重新尝试。`
+    );
+    return dumpFixtureOnce(fileName, CHROME_RETRY_TIMEOUT_MS);
   }
 }
 
