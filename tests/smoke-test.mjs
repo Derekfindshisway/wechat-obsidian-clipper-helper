@@ -1,19 +1,57 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { platform, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { runInNewContext } from "node:vm";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const CHROME_PATH = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const TESTS_DIR = dirname(fileURLToPath(import.meta.url));
 const PROJECT_DIR = dirname(TESTS_DIR);
 const METADATA_ID = "wechat-obsidian-clipper-metadata";
 const TOAST_ID = "wechat-obsidian-clipper-helper-toast";
 
-if (!existsSync(CHROME_PATH)) {
-  throw new Error(`找不到 Google Chrome：${CHROME_PATH}`);
+function chromeCandidates() {
+  const candidates = [];
+
+  if (process.env.CHROME_PATH?.trim()) {
+    candidates.push(process.env.CHROME_PATH.trim());
+  }
+
+  if (platform() === "darwin") {
+    candidates.push(
+      "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+      join(process.env.HOME || "", "Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+    );
+  } else if (platform() === "win32") {
+    for (const root of [
+      process.env.PROGRAMFILES,
+      process.env["PROGRAMFILES(X86)"],
+      process.env.LOCALAPPDATA
+    ]) {
+      if (root) {
+        candidates.push(join(root, "Google", "Chrome", "Application", "chrome.exe"));
+      }
+    }
+  } else {
+    candidates.push(
+      "/usr/bin/google-chrome",
+      "/usr/bin/google-chrome-stable",
+      "/usr/bin/chromium",
+      "/usr/bin/chromium-browser"
+    );
+  }
+
+  return [...new Set(candidates.filter(Boolean))];
+}
+
+const CHROME_PATH = chromeCandidates().find(existsSync);
+
+if (!CHROME_PATH) {
+  throw new Error(
+    `找不到 Google Chrome。已检查：${chromeCandidates().join(", ")}。` +
+    "如果 Chrome 安装在其他位置，请设置 CHROME_PATH。"
+  );
 }
 
 function dumpFixture(fileName) {
@@ -166,20 +204,20 @@ const textPage = dumpFixture("text-page.html");
 
 assert.match(
   textPage,
-  /id="wechat-clipper-title"[^>]*>被梁文峰4小时投资人会议记录刷屏，我极简地帮大家串联一下他的商业思路<\/span>/
+  /id="wechat-clipper-title"[^>]*>这是一份用于验证长标题截断功能的纯文字分享示例，正文还会继续展开，确保保存时不会把整篇内容都当成文件名，后面还有更多说…<\/span>/
 );
-assert.equal(metadataField(textPage, "author"), "梁将军");
+assert.equal(metadataField(textPage, "author"), "示例公众号");
 assert.equal(metadataField(textPage, "published"), "2026-07-23T10:14:26+08:00");
 assert.match(textPage, /id="js_text_desc"[^>]*class="wechat-obsidian-clipper-content"/);
-assert.match(textPage, /<title>被梁文峰4小时投资人会议记录刷屏，我极简地帮大家串联一下他的商业思路<\/title>/);
+assert.match(textPage, /<title>这是一份用于验证长标题截断功能的纯文字分享示例，正文还会继续展开，确保保存时不会把整篇内容都当成文件名，后面还有更多说…<\/title>/);
 assert.equal(countMatches(textPage, /id="wechat-obsidian-clipper-metadata"/g), 1);
 assert.equal(countMatches(textPage, /data-clipper-carousel-index=/g), 0);
 assert.equal(metadataStatus(textPage), "ok");
 
 const imagePage = dumpFixture("image-page.html");
 
-assert.equal(metadataField(imagePage, "title"), "Agent联动Obsidian 9大AI Skill 实测");
-assert.equal(metadataField(imagePage, "author"), "微茫的AI小宇宙");
+assert.equal(metadataField(imagePage, "title"), "图片轮播页面剪藏测试");
+assert.equal(metadataField(imagePage, "author"), "示例公众号");
 assert.equal(metadataField(imagePage, "published"), "2026-07-08T17:18:00+08:00");
 assert.match(imagePage, /id="js_image_content"[^>]*class="wechat-obsidian-clipper-content"/);
 assert.equal(countMatches(imagePage, /id="wechat-obsidian-clipper-carousel-images"/g), 1);
@@ -201,7 +239,7 @@ assert.equal(metadataStatus(imagePage), "ok");
 const articlePage = dumpFixture("article-page.html");
 
 assert.equal(metadataField(articlePage, "title"), "普通公众号图文测试");
-assert.equal(metadataField(articlePage, "author"), "IF在冥想");
+assert.equal(metadataField(articlePage, "author"), "示例公众号");
 assert.equal(metadataField(articlePage, "published"), "2026-07-22T08:30:00+08:00");
 assert.match(
   articlePage,

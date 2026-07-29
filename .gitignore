@@ -1,2 +1,10 @@
 .DS_Store
 /CLAUDE.md
+/CLAUDE.local.md
+/AGENTS.md
+/GEMINI.md
+/.privacy-patterns.local
+/.privacy-allowlist.local
+/dist/
+node_modules/
+*.log

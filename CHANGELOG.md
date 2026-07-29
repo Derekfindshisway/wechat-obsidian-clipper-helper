@@ -9,3 +9,5 @@
 - 统一将发布时间规范化为北京时间 ISO 8601，并补充时间来源优先级、非法时间戳回退和缺少年份时留空的处理。
 - 纯文字页从正文生成的标题和描述改为按 Unicode 码点安全截断，避免拆分 emoji 等字符。
 - 更新配套 Web Clipper 模板、使用说明，并新增覆盖页面类型、warning、日期边界、Unicode 截断和轮播清理的 smoke test。
+- 重写面向普通用户的下载、安装、更新、卸载、隐私和排错说明，并把开发细节移入独立技术文档。
+- 新增 Windows、macOS、Linux 的 Chrome smoke test，以及只包含运行文件和用户文档的版本化 Release ZIP。

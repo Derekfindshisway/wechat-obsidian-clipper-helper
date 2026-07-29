@@ -1,119 +1,129 @@
 # WeChat Obsidian Clipper Helper
 
-本地 Chrome MV3 辅助插件。在微信公众号页面点击插件按钮后，它会把标题、作者、发布时间等元数据和懒加载图片整理成 Obsidian Web Clipper 更容易识别的标准 DOM。
+一款帮助 Obsidian Web Clipper 更完整保存微信公众号内容的 Chrome 扩展。
 
-当前版本：`0.4.2`。
+当前版本：`0.4.2`
 
-支持三类微信公众号页面：
+> 本项目与 Obsidian、腾讯或微信没有隶属或合作关系。
 
-- 普通图文文章；
-- `page_share_text` 纯文字分享；
-- `page_share_img` 贴图/图片轮播。
+## 它能解决什么
 
-声明：This project is not affiliated with Obsidian, Tencent, or WeChat.
+微信公众号里的图片经常采用延迟加载，直接使用 Obsidian Web Clipper 时，可能只保存到第一张图片，或混入水印图和轮播页码。
 
-## 安装
+这款扩展会在你主动点击后，先整理当前页面，再交给 Obsidian Web Clipper 保存。它目前支持：
 
-1. 打开 Chrome 的 `chrome://extensions/`。
-2. 打开右上角 `Developer mode`。
-3. 点击 `Load unpacked`。
-4. 选择解压后的 `wechat-obsidian-clipper-helper` 文件夹。
+- 普通公众号图文；
+- 纯文字分享；
+- 贴图和图片轮播。
 
-如果之前已经安装过旧版，修改代码后需要在 `chrome://extensions/` 里点击这个插件卡片上的 reload 图标。
+例如，一篇含有多张延迟加载图片的文章，整理后可以正常保存标题、作者、发布时间、正文和原图链接；纯文字分享也会获得一个适合做笔记文件名的短标题。
 
-## 使用
+它不是独立的剪藏工具，也不会自动写入 Obsidian。使用时仍需要安装并点击 [Obsidian Web Clipper](https://obsidian.md/clipper)。
 
-1. 打开微信公众号文章，例如 `https://mp.weixin.qq.com/s/kV9aRU5_bjhv4pUjFG78_w`，或 `https://mp.weixin.qq.com/s?__biz=...` 这类链接。
-2. 点击 Chrome 工具栏里的 `WeChat Obsidian Clipper Helper`。
-3. 页面右上角出现“已整理……现在可以点击 Obsidian Web Clipper 保存”后，再点击 Obsidian Web Clipper 保存。
-4. 如需把远程图片下载到本地，在 Obsidian 里对当前文件运行 `Download attachments for current file`。
+## 安装前准备
 
-如果插件显示黄色 `!` badge，或 toast 提示“页面尚未准备好”，说明没有识别到贴图轮播或有效内容，可能是微信页面结构已变化；此时不建议继续剪藏。
+你需要：
 
-每次更新本项目代码后，需要在 `chrome://extensions/` 中重新加载插件。`obsidian-web-clipper-template.json` 也不会自动覆盖已经导入 Web Clipper 的旧模板，需要重新导入或手动同步其中的字段。
+- Windows、macOS 或 Linux 电脑；
+- 桌面版 Google Chrome；
+- 已经能够正常使用的 Obsidian Web Clipper。
 
-## Obsidian Web Clipper 模板
+目前本项目通过 GitHub 提供手动安装包，尚未发布到 Chrome 应用商店。因此第一次安装时需要开启 Chrome 的“开发者模式”。
 
-`obsidian-web-clipper-template.json` 是配套模板。导入后，模板从插件生成的稳定节点读取：
+## 下载与安装
 
-```text
-标题：{{selector:#wechat-clipper-title|trim}}
-作者：{{selector:#wechat-clipper-author|trim}}
-时间：{{selector:#wechat-clipper-published|trim}}
-正文：{{selectorHtml:.wechat-obsidian-clipper-content|first|markdown|trim}}
-```
+### 1. 下载扩展
 
-这个模板不负责下载图片，只负责让 Web Clipper 从整理后的正文 HTML 中生成 Markdown。使用配套模板前必须先点击 Helper，否则这些稳定节点尚未生成。
+1. 打开 [最新正式版本](https://github.com/Derekfindshisway/wechat-obsidian-clipper-helper/releases/latest)。
+2. 在页面下方的 **Assets** 中下载 `wechat-obsidian-clipper-helper-v0.4.2.zip`。
+3. 解压 ZIP，并把解压后的文件夹保存在一个不会随手删除的位置。
 
-纯文字分享没有独立标题时，插件会用第一行正文生成不超过 60 个字符的标题，并同步修正网页的 `<title>`，避免 Web Clipper 把整篇正文当作文件名。
+### 2. 安装到 Chrome
 
-贴图页会读取所有 `.swiper_item[data-src]`，按轮播顺序把原图地址插入正文。微信只为当前和相邻图片创建 `<img src>`，因此不能只扫描页面上现成的 `<img>`。
+1. 在 Chrome 地址栏输入 `chrome://extensions/`。
+2. 打开右上角的 **Developer mode（开发者模式）**。
+3. 点击 **Load unpacked（加载已解压的扩展程序）**。
+4. 选择刚刚解压的文件夹。正确的文件夹里可以直接看到 `manifest.json`。
+5. 建议在 Chrome 扩展菜单中把它固定到工具栏。
 
-成功提取贴图原图后，插件会隐藏微信原轮播的展示容器，避免 Web Clipper 的整页提取额外保存当前/相邻页的水印预加载图和 `1. 1`、`2. 2` 一类轮播页码。原轮播节点及 `data-src` 数据不会被删除，刷新网页即可恢复原始显示。
+### 3. 导入配套模板
 
-如果剪藏结果仍出现 `watermark=1` 图片或成组的 `1. 1` 至 `11. 11`，请确认 Web Clipper 中选中的是本项目的 `WeChat Article` 模板；这通常说明仍在使用整页提取模板。必要时重新导入 `obsidian-web-clipper-template.json`。
+1. 打开 Obsidian Web Clipper，点击齿轮进入设置。
+2. 进入模板列表，点击右上角的 **Import（导入）**；也可以把模板文件拖进模板列表。
+3. 选择解压文件夹里的 `obsidian-web-clipper-template.json`。
+4. 确认模板列表中出现 **WeChat Article**。
 
-发布时间会统一输出为北京时间 ISO 8601：
+模板默认把笔记保存到 Obsidian 的 `Clippings` 文件夹。你可以在 Web Clipper 里修改保存位置。
 
-```text
-YYYY-MM-DDTHH:mm:ss+08:00
-```
+## 30 秒开始使用
 
-插件优先读取微信页面 script 中精确到秒的 `ct`，其次读取 `create_time` / `publish_time`，再回退到标准 meta 和可见日期。无法确定年份时宁可留空，不会根据当前年份猜测。
+1. 在 Chrome 中打开一篇微信公众号文章或分享页面。
+2. 点击工具栏里的 **WeChat Obsidian Clipper Helper**。
+3. 等待页面右上角提示整理完成，扩展图标会显示绿色 `OK`。
+4. 打开 Obsidian Web Clipper，选择 **WeChat Article** 模板并保存。
 
-描述优先读取标准 `description` / `og:description` meta；这些字段为空时再从当前正文提取。纯文字页从正文生成的标题、以及各类页面的描述，都按 Unicode 码点截断；描述最多保留 180 个码点，超出时在末尾添加省略号。
+保存结果通常包括：
 
-## 行为边界
+- 标题、作者和发布时间；
+- 正文文字；
+- 公众号页面中的原图链接；
+- 原始页面链接。
 
-- 插件按钮允许在 `https://mp.weixin.qq.com/` 域名下运行，但只有找到 `#js_content` / `.rich_media_content` 这类文章正文区域时才会处理。
-- 普通文章处理正文中的懒加载图片；贴图页额外读取正文外的轮播数据，再把安全图片节点插入正文。
-- 贴图页成功提取原图后，会隐藏原轮播展示层，过滤水印预加载图和轮播页码；不会删除其节点或 `data-src`。
-- 不调用 Obsidian Web Clipper，不写入 Obsidian vault，不下载图片。
-- 对每张图片优先读取 `data-src`、`data-original`、`data-backsrc`、`src`。
-- 会把原始 `src` 保存到 `data-clipper-original-src`。
-- 会在原微信图片旁边生成普通的 `<figure><img src="..."></figure>`，并标记为 `wechat-obsidian-clipper-safe-image`，让 Web Clipper 更容易抓取。
-- 会生成页面外的隐藏元数据容器 `#wechat-obsidian-clipper-metadata`，供配套模板稳定读取。
-- 会把整理后的作者、描述和发布时间补入相应的标准 meta；页面已有且非空的标准值不会被覆盖。纯文字页的标题修正是例外。
-- 元数据容器会用 `data-clipper-status="ok|warning"` 暴露准备状态；warning 时 background 使用黄色 `!` badge。
-- 会给实际正文节点添加 `.wechat-obsidian-clipper-content`：纯文字页指向 `#js_text_desc`，贴图页指向 `#js_image_content`，普通文章指向原正文。
-- 重复点击是幂等的，不会重复生成同一张图片的安全节点。
+如果扩展显示黄色 `!`，说明页面还没有准备好。不要急着保存，可以先查看页面右上角的提示，再参考下面的常见问题。
 
-## 快速验收
+## 更新
 
-运行不依赖第三方包的本地 smoke test：
+1. 从 [最新正式版本](https://github.com/Derekfindshisway/wechat-obsidian-clipper-helper/releases/latest) 下载新的 ZIP 并解压。
+2. 在 `chrome://extensions/` 中移除旧版扩展。
+3. 按上面的安装步骤加载新文件夹。
+4. 如果版本说明提到模板有变化，再重新导入 `obsidian-web-clipper-template.json`。
 
-```bash
-node tests/smoke-test.mjs
-```
+更新扩展不会修改已经保存在 Obsidian 中的笔记。
 
-当前 smoke test 固定使用 macOS 上 Google Chrome 的通用安装路径 `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`。如果 Chrome 不在这个位置，测试会直接报错。
+## 卸载
 
-也可以打开微信文章，点击插件后在 DevTools Console 执行：
+1. 打开 `chrome://extensions/`。
+2. 找到本扩展并点击 **Remove（移除）**。
+3. 删除之前解压的扩展文件夹。
 
-```js
-Array.from(document.querySelectorAll("#js_content img")).filter((img) => img.src).length
-```
+如果不再需要配套模板，也可以在 Obsidian Web Clipper 的模板设置中删除 **WeChat Article**。卸载不会删除已有笔记。
 
-这个数字应接近正文实际图片数量。之后用 Obsidian Web Clipper 保存，Markdown 中应不再只有第一张图片链接。
+## 常见问题
 
-也可以检查安全图片节点数量：
+### 点击后显示黄色 `!`
 
-```js
-document.querySelectorAll(".wechat-obsidian-clipper-content .wechat-obsidian-clipper-safe-image img[src]").length
-```
+当前页面可能不是受支持的公众号正文，页面尚未加载完成，或者微信调整了页面结构。可以先刷新页面并等待内容完全显示，再点击一次扩展。
 
-元数据检查：
+### Obsidian 里仍然只有第一张图片
 
-```js
-({
-  title: document.querySelector("#wechat-clipper-title")?.textContent,
-  author: document.querySelector("#wechat-clipper-author")?.textContent,
-  published: document.querySelector("#wechat-clipper-published")?.textContent,
-  pageType: document.documentElement.dataset.wechatClipperPageType,
-  status: document.querySelector("#wechat-obsidian-clipper-metadata")?.dataset.clipperStatus
-})
-```
+请确认你先点击了 Helper，并且在 Web Clipper 中选择的是 **WeChat Article** 模板。已经导入的旧模板不会自动更新；必要时请重新导入。
 
-## License
+### 剪藏结果出现水印图或 `1. 1`、`2. 2` 之类的页码
 
-MIT License. See `LICENSE` for details.
+这通常表示 Web Clipper 使用了整页提取方式，而不是配套模板。重新选择或导入 **WeChat Article** 即可。
+
+### 点击扩展后页面外观发生变化
+
+在贴图或轮播页面中，扩展会暂时隐藏原来的轮播展示层，避免把水印预览图和页码一并保存。刷新页面即可恢复原始显示。
+
+### Chrome 提示这是“开发者模式扩展”
+
+这是因为当前版本通过 GitHub 手动安装，并非来自 Chrome 应用商店。请只从本仓库的正式 Release 下载。
+
+## 隐私与权限
+
+- 扩展只在你点击工具栏按钮后处理当前打开的微信公众号页面；
+- 它不会在后台收集、保存或上传页面内容；
+- 它不会读取或修改你的 Obsidian 知识库；
+- 它不会下载图片，也不会自动调用 Obsidian Web Clipper；
+- 浏览器权限保持为临时访问当前页面所需的 `activeTab` 和 `scripting`。
+
+真正保存页面内容的是你单独安装的 Obsidian Web Clipper；它的行为和数据处理规则请参考 Obsidian 的说明。
+
+## 技术资料
+
+- [实现原理、测试与已知边界](docs/technical-details.md)
+- [版本记录](CHANGELOG.md)
+- [许可证](LICENSE)
+
+欢迎通过 [GitHub Issues](https://github.com/Derekfindshisway/wechat-obsidian-clipper-helper/issues) 报告无法识别的页面类型。为保护隐私，请不要直接提交包含私人内容、登录信息或未公开链接的完整网页文件。

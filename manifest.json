@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "WeChat Obsidian Clipper Helper",
   "version": "0.4.2",
-  "description": "Prepare WeChat article metadata and images so Obsidian Web Clipper can capture them.",
+  "description": "Prepare WeChat public-account pages for reliable clipping with Obsidian Web Clipper.",
   "permissions": [
     "activeTab",
     "scripting"
