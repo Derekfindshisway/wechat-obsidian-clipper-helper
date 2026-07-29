@@ -46,21 +46,14 @@
 4. 选择刚刚解压的文件夹。正确的文件夹里可以直接看到 `manifest.json`。
 5. 建议在 Chrome 扩展菜单中把它固定到工具栏。
 
-### 3. 导入配套模板
-
-1. 打开 Obsidian Web Clipper，点击齿轮进入设置。
-2. 进入模板列表，点击右上角的 **Import（导入）**；也可以把模板文件拖进模板列表。
-3. 选择解压文件夹里的 `obsidian-web-clipper-template.json`。
-4. 确认模板列表中出现 **WeChat Article**。
-
-模板默认把笔记保存到 Obsidian 的 `Clippings` 文件夹。你可以在 Web Clipper 里修改保存位置。
-
 ## 30 秒开始使用
 
 1. 在 Chrome 中打开一篇微信公众号文章或分享页面。
 2. 点击工具栏里的 **WeChat Obsidian Clipper Helper**。
 3. 等待页面右上角提示整理完成，扩展图标会显示绿色 `OK`。
-4. 打开 Obsidian Web Clipper，选择 **WeChat Article** 模板并保存。
+4. 打开 Obsidian Web Clipper，检查预览后点击 **Add to Obsidian**。
+
+如果你没有修改过 Web Clipper 的保存设置，笔记会保存到 Obsidian 的 `Clippings` 文件夹。
 
 保存结果通常包括：
 
@@ -71,12 +64,27 @@
 
 如果扩展显示黄色 `!`，说明页面还没有准备好。不要急着保存，可以先查看页面右上角的提示，再参考下面的常见问题。
 
+## 可选：使用配套模板
+
+大多数用户不需要导入额外模板。只要先用 Helper 整理页面，再打开 Obsidian Web Clipper 保存即可。
+
+下载包中另外提供了一个名为 **WeChat Article** 的可选模板。它会固定正文提取范围，并增加来源、作者、发布时间等笔记属性。如果直接保存的预览已经符合需要，不必安装它。
+
+如果你希望使用这套固定格式：
+
+1. 打开 Obsidian Web Clipper，点击齿轮进入设置。
+2. 进入模板列表，点击右上角的 **Import（导入）**；也可以把模板文件拖进模板列表。
+3. 选择解压文件夹里的 `obsidian-web-clipper-template.json`。
+4. 确认模板列表中出现 **WeChat Article**。
+
+导入后仍可在 Web Clipper 中修改笔记属性和保存位置。
+
 ## 更新
 
 1. 从 [最新正式版本](https://github.com/Derekfindshisway/wechat-obsidian-clipper-helper/releases/latest) 下载新的 ZIP 并解压。
 2. 在 `chrome://extensions/` 中移除旧版扩展。
 3. 按上面的安装步骤加载新文件夹。
-4. 如果版本说明提到模板有变化，再重新导入 `obsidian-web-clipper-template.json`。
+4. 如果你使用了可选的 **WeChat Article** 模板，并且版本说明提到模板有变化，再重新导入 `obsidian-web-clipper-template.json`。
 
 更新扩展不会修改已经保存在 Obsidian 中的笔记。
 
@@ -86,7 +94,7 @@
 2. 找到本扩展并点击 **Remove（移除）**。
 3. 删除之前解压的扩展文件夹。
 
-如果不再需要配套模板，也可以在 Obsidian Web Clipper 的模板设置中删除 **WeChat Article**。卸载不会删除已有笔记。
+如果你曾经导入过配套模板，也可以在 Obsidian Web Clipper 的模板设置中删除 **WeChat Article**。卸载不会删除已有笔记。
 
 ## 常见问题
 
@@ -96,11 +104,11 @@
 
 ### Obsidian 里仍然只有第一张图片
 
-请确认你先点击了 Helper，并且在 Web Clipper 中选择的是 **WeChat Article** 模板。已经导入的旧模板不会自动更新；必要时请重新导入。
+请确认你先点击了 Helper，并等到扩展图标显示绿色 `OK`，再打开 Web Clipper 检查预览。如果仍然无法完整提取，可以尝试上面的可选 **WeChat Article** 模板。
 
 ### 剪藏结果出现水印图或 `1. 1`、`2. 2` 之类的页码
 
-这通常表示 Web Clipper 使用了整页提取方式，而不是配套模板。重新选择或导入 **WeChat Article** 即可。
+请确认页面整理完成后再打开 Web Clipper。如果预览仍包含这些内容，可以尝试上面的可选 **WeChat Article** 模板，以固定正文提取范围。
 
 ### 点击扩展后页面外观发生变化
 
