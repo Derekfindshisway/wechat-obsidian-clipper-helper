@@ -10,6 +10,11 @@ const TESTS_DIR = dirname(fileURLToPath(import.meta.url));
 const PROJECT_DIR = dirname(TESTS_DIR);
 const METADATA_ID = "wechat-obsidian-clipper-metadata";
 const TOAST_ID = "wechat-obsidian-clipper-helper-toast";
+const CHROME_TIMEOUT_MS = Number(process.env.CHROME_TIMEOUT_MS || 8000);
+
+if (!Number.isInteger(CHROME_TIMEOUT_MS) || CHROME_TIMEOUT_MS < 1000) {
+  throw new Error("CHROME_TIMEOUT_MS 必须是大于或等于 1000 的整数。");
+}
 
 function chromeCandidates() {
   const candidates = [];
@@ -64,6 +69,7 @@ function dumpFixture(fileName) {
       [
         "--headless=new",
         "--disable-gpu",
+        "--disable-dev-shm-usage",
         "--disable-background-networking",
         "--disable-extensions",
         "--disable-sync",
@@ -78,7 +84,8 @@ function dumpFixture(fileName) {
       ],
       {
         encoding: "utf8",
-        timeout: 4000
+        timeout: CHROME_TIMEOUT_MS,
+        killSignal: "SIGKILL"
       }
     );
 
