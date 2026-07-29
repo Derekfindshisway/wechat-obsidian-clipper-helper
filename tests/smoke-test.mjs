@@ -102,7 +102,12 @@ function dumpFixture(fileName) {
 
     return result.stdout;
   } finally {
-    rmSync(profileDir, { recursive: true, force: true });
+    rmSync(profileDir, {
+      recursive: true,
+      force: true,
+      maxRetries: 10,
+      retryDelay: 200
+    });
   }
 }
 
